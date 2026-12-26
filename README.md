@@ -47,3 +47,9 @@ The Firebase web config is public by design; access is controlled by Firebase se
 ## Credits
 
 Built following Noor Mohammad's Amazon clone series, then adapted with my own structure and Firebase setup.
+
+## Problems I solved
+
+**The README was Create React App's template.** It described `npm start` and `npm test` and nothing about this project: no Firebase setup, no mention of the product API, no explanation of the Redux structure. Replaced with a real one that covers the features, the stack, the Firebase project setup step by step, and which environment variables the build reads.
+
+**Product data comes from an external demo API.** `src/api/api.js` calls `https://fakestoreapi.com/products`. If that service is down or rate-limited, the storefront loads with no products and no explanation. The README says so plainly instead of promising a live demo that depends on someone else's free API.
