@@ -36,7 +36,16 @@ function App() {
     createRoutesFromElements(
       <Route>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} loader={productsData}></Route>
+          {/* Search only changes ?q=; the catalogue is static, so skip the
+              refetch on every keystroke and let the grid filter locally. */}
+          <Route
+            index
+            element={<Home />}
+            loader={productsData}
+            shouldRevalidate={({ currentUrl, nextUrl }) =>
+              currentUrl.pathname !== nextUrl.pathname
+            }
+          ></Route>
           <Route path="/cart" element={<Cart />}></Route>
           <Route path="/favorites" element={<Favorites />}></Route>
           <Route path="/product/:productId" element={<ProductDetails />} loader={productDetails}></Route>

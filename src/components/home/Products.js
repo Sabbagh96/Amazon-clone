@@ -17,7 +17,8 @@ export const normalizeProduct = (item, quantity = 1) => ({
 });
 
 const Products = () => {
-  const productsData = useLoaderData();
+  const loaderData = useLoaderData();
+  const productsData = Array.isArray(loaderData) ? loaderData : [];
   const [searchParams] = useSearchParams();
   const query = (searchParams.get("q") || "").trim().toLowerCase();
   const visibleProducts = query
