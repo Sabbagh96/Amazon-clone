@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Link, useLoaderData, useNavigate } from "react-router-dom";
+import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router-dom";
 import StarIcon from "@mui/icons-material/Star";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
@@ -18,6 +18,15 @@ export const normalizeProduct = (item, quantity = 1) => ({
 
 const Products = () => {
   const productsData = useLoaderData();
+  const [searchParams] = useSearchParams();
+  const query = (searchParams.get("q") || "").trim().toLowerCase();
+  const visibleProducts = query
+    ? productsData.filter((item) =>
+        `${item.title} ${item.category} ${item.description}`
+          .toLowerCase()
+          .includes(query)
+      )
+    : productsData;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo, favorites, products } = useSelector((state) => state.amazonReducer);
@@ -45,15 +54,19 @@ const Products = () => {
 
   return (
     <section className="max-w-screen-2xl mx-auto px-4 relative z-20">
-      <div className="mb-6 flex items-end justify-between">
+      <div className="mb-6 flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[.25em] text-orange-600">Explore</p>
-          <h1 className="text-2xl md:text-3xl font-bold text-amazon_blue">Today&apos;s recommendations</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-amazon_blue">
+            {query
+              ? `${visibleProducts.length} result${visibleProducts.length === 1 ? "" : "s"} for "${query}"`
+              : "Today's recommendations"}
+          </h1>
         </div>
         <Link to="/favorites" className="text-sm font-semibold text-amazon_blue hover:text-orange-600">Favorites ({favorites.length})</Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {productsData.map((item, index) => {
+        {visibleProducts.map((item, index) => {
           const favorite = favorites.some((product) => product.id === item.id);
           return (
             <motion.article key={item.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ delay: Math.min(index * 0.035, 0.25) }} whileHover={{ y: -6 }} className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-xl">
@@ -83,6 +96,18 @@ const Products = () => {
           );
         })}
       </div>
+
+      {!visibleProducts.length && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-amazon_blue">
+            No products match &ldquo;{query}&rdquo;
+          </p>
+          <p className="mt-2 text-sm text-gray-500">
+            Try a shorter word, a category like &ldquo;jewelery&rdquo;, or clear
+            the search box.
+          </p>
+        </div>
+      )}
     </section>
   );
 };

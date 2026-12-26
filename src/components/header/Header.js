@@ -11,15 +11,33 @@ import { auth } from "../../firebase/config";
 import { allItems } from "../../constants";
 import { logo } from "../../assets/index";
 import HeaderBottom from "./HeaderBottom";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const Header = () => {
   const products = useSelector((state) => state.amazonReducer.products);
   const userInfo = useSelector((state) => state.amazonReducer.userInfo);
   const favorites = useSelector((state) => state.amazonReducer.favorites);
   const navigate = useNavigate();
+  const location = useLocation();
   const ref = useRef();
   const [showAll, setShowAll] = useState(false);
+  const currentQuery = new URLSearchParams(location.search).get("q") || "";
+  const [search, setSearch] = useState(currentQuery);
+
+  useEffect(() => {
+    setSearch(currentQuery);
+  }, [currentQuery]);
+
+  // Every keystroke updates ?q= with replace, so the product list filters as
+  // you type without filling the back button with one entry per letter.
+  function handleSearchChange(value) {
+    setSearch(value);
+    const next = new URLSearchParams(location.search);
+    if (value.trim()) next.set("q", value);
+    else next.delete("q");
+    const searchString = next.toString();
+    navigate(`/${searchString ? `?${searchString}` : ""}`, { replace: true });
+  }
 
   useEffect(() => {
     const closeMenu = (e) => {
@@ -85,6 +103,13 @@ const Header = () => {
           <input
             className="h-full text-base text-amazon_blue flex-grow outline-none border-none px-2"
             type="text"
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSearchChange(e.target.value);
+            }}
+            placeholder="Search Amazon"
+            aria-label="Search Amazon"
           />
           <span className="w-12 h-full flex items-center justify-center bg-amazon_yellow hover:bg-[#f3a847] duration-300 text-amazon_blue cursor-pointer rounded-tr-md rounded-br-md">
             <SearchIcon />
@@ -161,6 +186,11 @@ const Header = () => {
         <input
           className="h-10 min-w-0 flex-grow rounded-md px-3 text-sm text-amazon_blue outline-none"
           type="text"
+          value={search}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleSearchChange(e.target.value);
+          }}
           placeholder="Search Amazon"
           aria-label="Search Amazon"
         />
