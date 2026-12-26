@@ -156,6 +156,19 @@ const Header = () => {
         {/* ============ Cart Start here ================= */}
         {/* ============ Cart End here =================== */}
       </div>
+      {/* ===================== Mobile Search Start here ======================== */}
+      <div className="lgl:hidden w-full bg-amazon_blue px-4 pb-3 flex items-center gap-2">
+        <input
+          className="h-10 min-w-0 flex-grow rounded-md px-3 text-sm text-amazon_blue outline-none"
+          type="text"
+          placeholder="Search Amazon"
+          aria-label="Search Amazon"
+        />
+        <span className="w-12 h-10 shrink-0 flex items-center justify-center bg-amazon_yellow hover:bg-[#f3a847] duration-300 text-amazon_blue cursor-pointer rounded-md">
+          <SearchIcon />
+        </span>
+      </div>
+      {/* ===================== Mobile Search End here ========================== */}
       <HeaderBottom />
     </div>
   );
