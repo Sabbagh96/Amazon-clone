@@ -1,5 +1,9 @@
 # Amazon clone — React + Redux + Firebase
 
+**Live:** https://mibrahim-store.vercel.app
+
+Products come from fakestoreapi.com; sign-in and saved carts use Firebase.
+
 An Amazon-style storefront: product grid, product page, cart, checkout summary and Firebase authentication. Product data comes from the Fake Store API.
 
 
